@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3659d9">
+<meta name="description" content="SellMate — швидке створення оголошень для продажу товарів.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>SellMate — розумні оголошення</title>
+<style>
+:root{--blue:#3659d9;--ink:#172033;--muted:#68738a;--bg:#f4f6fb;--card:#fff;--line:#e5e9f2;--green:#16866d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(130deg,#2948bd,#5878ed);color:#fff;padding:22px 18px 26px;border-radius:0 0 24px 24px}
+.top{display:flex;align-items:center;justify-content:space-between;max-width:720px;margin:auto}
+.brand{font-size:23px;font-weight:800;letter-spacing:-.5px}.tag{font-size:12px;opacity:.88;margin-top:2px}
+.pill{font-size:11px;background:#ffffff24;border:1px solid #ffffff50;border-radius:30px;padding:6px 10px}
+main{max-width:720px;margin:18px auto;padding:0 14px 34px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}.tab{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 8px;font-weight:650;color:var(--muted)}.tab.active{background:#e9edff;color:var(--blue);border-color:#cbd5ff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:0 5px 18px #1d31500a}
+h1{font-size:22px;margin:2px 0 6px;letter-spacing:-.5px}h2{font-size:17px;margin:0 0 13px}.sub{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 15px}
+label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}
+input,select,textarea{width:100%;border:1px solid #dce2ed;border-radius:12px;padding:12px 13px;font:inherit;font-size:15px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #3659d91a}
+textarea{min-height:92px;resize:vertical}
+button{font:inherit;cursor:pointer}.primary{width:100%;border:0;background:var(--blue);color:#fff;font-weight:750;padding:14px;border-radius:13px;margin-top:16px}.secondary{border:1px solid #dce2ed;background:#fff;color:var(--ink);font-weight:650;padding:10px 12px;border-radius:11px}.danger{color:#b42318}
+.result{white-space:pre-wrap;line-height:1.55;font-size:14px;background:#f7f8fc;padding:14px;border-radius:12px;border:1px solid var(--line);overflow-wrap:anywhere}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item strong{display:block}.item small{color:var(--muted)}
+.empty{color:var(--muted);font-size:14px;text-align:center;padding:20px 8px}
+.note{font-size:11px;color:var(--muted);line-height:1.5;text-align:center;padding:8px}
+.hidden{display:none!important}
+@media(min-width:600px){header{padding-top:28px}main{margin-top:24px}.card{padding:22px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">SellMate</div><div class="tag" id="tagline">Створюй оголошення швидше</div></div><span class="pill">BETA 0.2</span></div></header>
+<main>
+<div class="tabs">
+<button class="tab active" data-tab="create">Створити</button>
+<button class="tab" data-tab="saved">Мої оголошення <span id="count">0</span></button>
+</div>
+<section id="create">
+<div class="card">
+<h1>Нове оголошення</h1>
+<p class="sub">Заповни кілька полів — отримай готовий текст для маркетплейсу.</p>
+<label for="product">Що продаєш?</label><input id="product" maxlength="100" placeholder="Наприклад, Samsung Galaxy S23">
+<label for="category">Категорія</label>
+<select id="category"><option>Електроніка</option><option>Одяг</option><option>Дім і сад</option><option>Спорт</option><option>Дитячі товари</option><option>Інше</option></select>
+<label for="condition">Стан товару</label>
+<select id="condition"><option>Новий</option><option>Як новий</option><option selected>Вживаний — хороший стан</option><option>Є помітні сліди використання</option></select>
+<label for="price">Ціна (необов'язково)</label><input id="price" maxlength="40" placeholder="Наприклад, 8 500 грн">
+<label for="details">Характеристики та деталі</label><textarea id="details" maxlength="1200" placeholder="Комплектація, розмір, дефекти, причина продажу..."></textarea>
+<label for="language">Мова оголошення</label>
+<select id="language"><option>Українська</option><option>English</option><option>Polski</option><option>Deutsch</option><option>Español</option></select>
+<button class="primary" id="generate">Створити оголошення</button>
+</div>
+<div class="card hidden" id="outputCard">
+<h2>Готовий текст</h2><div class="result" id="output"></div>
+<div class="actions"><button class="secondary" id="copy">Копіювати</button><button class="secondary" id="share">Поділитися</button><button class="secondary" id="save">Зберегти</button></div>
+</div>
+</section>
+<section id="saved" class="hidden">
+<div class="card"><h1>Мої оголошення</h1><p class="sub">Збережені тексти залишаються на цьому пристрої.</p><div id="savedList"></div></div>
+</section>
+<p class="note">SellMate працює локально. Твої тексти не надсилаються на сервер. Це тестова версія — перевіряй точність перекладу та характеристик перед публікацією.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let currentText="";
+const dict={
+"Українська":{cat:"Категорія",cond:"Стан",price:"Ціна",desc:"Опис",close:"Звертайтеся, із задоволенням відповім на ваші запитання.",empty:"Товар у зазначеному стані. Пишіть, якщо потрібні додаткові подробиці."},
+"English":{cat:"Category",cond:"Condition",price:"Price",desc:"Description",close:"Feel free to contact me for more information.",empty:"A great item in the condition described above. Message me if you have any questions."},
+"Polski":{cat:"Kategoria",cond:"Stan",price:"Cena",desc:"Opis",close:"Zapraszam do kontaktu.",empty:"Przedmiot w opisanym stanie. Napisz, jeśli masz pytania."},
+"Deutsch":{cat:"Kategorie",cond:"Zustand",price:"Preis",desc:"Beschreibung",close:"Bei Interesse freue ich mich auf Ihre Nachricht.",empty:"Der Artikel befindet sich im beschriebenen Zustand. Bei Fragen gerne melden."},
+"Español":{cat:"Categoría",cond:"Estado",price:"Precio",desc:"Descripción",close:"No dudes en contactar conmigo.",empty:"Artículo en el estado descrito. Escríbeme si tienes alguna pregunta."}
+};
+const translations={
+"Електроніка":["Electronics","Elektronika","Elektronik","Electrónica"],
+"Одяг":["Clothing","Odzież","Kleidung","Ropa"],
+"Дім і сад":["Home & Garden","Dom i ogród","Haus & Garten","Hogar y jardín"],
+"Спорт":["Sports","Sport","Sport","Deportes"],
+"Дитячі товари":["Kids' items","Artykuły dziecięce","Kinderartikel","Artículos infantiles"],
+"Інше":["Other","Inne","Sonstiges","Otros"]
+};
+const conditions={
+"Новий":["New","Nowy","Neu","Nuevo"],
+"Як новий":["Like new","Jak nowy","Wie neu","Como nuevo"],
+"Вживаний — хороший стан":["Used — good condition","Używany — dobry stan","Gebraucht — guter Zustand","Usado — buen estado"],
+"Є помітні сліди використання":["Visible signs of use","Widoczne ślady użytkowania","Sichtbare Gebrauchsspuren","Señales visibles de uso"]
+};
+function makeListing(){
+ const name=$("product").value.trim(); if(!name){$("product").focus();return;}
+ const lang=$("language").value, d=dict[lang], idx=["English","Polski","Deutsch","Español"].indexOf(lang);
+ const cat=idx<0? $("category").value:translations[$("category").value][idx];
+ const cond=idx<0? $("condition").value:conditions[$("condition").value][idx];
+ const price=$("price").value.trim(), details=$("details").value.trim();
+ currentText=[name,"",`${d.cat}: ${cat}`,`${d.cond}: ${cond}`,...(price?[`${d.price}: ${price}`]:[]),"",`${d.desc}:`,details||d.empty,d.close].join("\n");
+ $("output").textContent=currentText;$("outputCard").classList.remove("hidden");
+}
+function getSaved(){try{return JSON.parse(localStorage.getItem("sellmate_saved")||"[]")}catch{return[]}}
+function setSaved(a){localStorage.setItem("sellmate_saved",JSON.stringify(a));renderSaved()}
+function renderSaved(){
+ const a=getSaved();$("count").textContent=a.length;
+ $("savedList").innerHTML="";
+ if(!a.length){$("savedList").innerHTML='<div class="empty">Поки що немає збережених оголошень.</div>';return}
+ a.forEach((x,i)=>{
+  const div=document.createElement("div");div.className="item";
+  const strong=document.createElement("strong");strong.textContent=x.title;
+  const small=document.createElement("small");small.textContent=new Date(x.date).toLocaleString();
+  const preview=document.createElement("p");preview.className="sub";preview.textContent=x.text.slice(0,140)+"…";
+  const row=document.createElement("div");row.className="actions";
+  const open=document.createElement("button");open.className="secondary";open.textContent="Відкрити";open.onclick=()=>{currentText=x.text;$("output").textContent=x.text;$("outputCard").classList.remove("hidden");document.querySelector('[data-tab="create"]').click();window.scrollTo({top:0,behavior:"smooth"})};
+  const del=document.createElement("button");del.className="secondary danger";del.textContent="Видалити";del.onclick=()=>setSaved(getSaved().filter((_,j)=>j!==i));
+  row.append(open,del);div.append(strong,small,preview,row);$("savedList").append(div);
+ });
+}
+$("generate").onclick=makeListing;
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(currentText);$("copy").textContent="Скопійовано ✓";setTimeout(()=>$("copy").textContent="Копіювати",1600)}catch{alert("Не вдалося скопіювати. Виділи текст вручну.")}};
+$("share").onclick=async()=>{if(navigator.share){try{await navigator.share({title:"SellMate",text:currentText})}catch{}}else{await navigator.clipboard.writeText(currentText);alert("Текст скопійовано.")}};
+$("save").onclick=()=>{if(!currentText)return;const title=$("product").value.trim();const a=getSaved();a.unshift({title,text:currentText,date:new Date().toISOString()});setSaved(a);$("save").textContent="Збережено ✓";setTimeout(()=>$("save").textContent="Зберегти",1500)};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));$("create").classList.toggle("hidden",b.dataset.tab!=="create");$("saved").classList.toggle("hidden",b.dataset.tab!=="saved");if(b.dataset.tab==="saved")renderSaved()});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+renderSaved();
+</script>
+</body></html>

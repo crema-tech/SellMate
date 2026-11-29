@@ -1,0 +1,17 @@
+{
+  "name": "SellMate — розумні оголошення",
+  "short_name": "SellMate",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#3659d9",
+  "description": "Створюй оголошення для продажу товарів швидше.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
